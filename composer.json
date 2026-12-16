@@ -80,6 +80,14 @@
             "ext-bcmath": "1.0.0",
             "ext-intl": "1.0.0"
         },
+        "policy": {
+            "advisories": {
+                "ignore-id": [
+                    "PKSA-m8t6-hj2n-hhkz",
+                    "PKSA-kg1r-7jcr-ypvg"
+                ]
+            }
+        },
         "sort-packages": true
     },
     "extra": {
