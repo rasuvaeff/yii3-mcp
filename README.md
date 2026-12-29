@@ -37,7 +37,8 @@ adds the Yii3 side: `config-plugin` wiring, params and `mcp:doctor`. Upgrading f
 |-------------|---------|
 | PHP | 8.3 – 8.6 |
 | `mcp/sdk` | `~0.10.0` (experimental until 1.0 — hence the tilde pin) |
-| `rasuvaeff/mcp`, `rasuvaeff/mcp-openapi` | `^0.1` (installed automatically) |
+| `rasuvaeff/mcp` | `^0.1` (installed automatically) |
+| `rasuvaeff/mcp-openapi` | `^0.2` (installed automatically) |
 | `firebase/php-jwt` | optional, `^7.0`: JWT validation for the OAuth resource server |
 | MCP protocol | 2024-11-05 … 2025-11-25 over `initialize` (negotiated), 2026-07-28 stateless |
 | `ext-fileinfo` | optional: MIME detection of file content |

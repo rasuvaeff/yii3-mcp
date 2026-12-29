@@ -36,7 +36,8 @@ OpenAPI bridge — в [`rasuvaeff/mcp-openapi`](https://github.com/rasuvaeff/mcp
 |------------|--------|
 | PHP | 8.3 - 8.6 |
 | `mcp/sdk` | `~0.10.0` (экспериментальный до 1.0 — отсюда tilde-пин) |
-| `rasuvaeff/mcp`, `rasuvaeff/mcp-openapi` | `^0.1` (ставится автоматически) |
+| `rasuvaeff/mcp` | `^0.1` (ставится автоматически) |
+| `rasuvaeff/mcp-openapi` | `^0.2` (ставится автоматически) |
 | `firebase/php-jwt` | необязательно, `^7.0`: проверка JWT для OAuth resource server |
 | MCP protocol | 2024-11-05 … 2025-11-25 через `initialize` (согласуется), 2026-07-28 stateless |
 | `ext-fileinfo` | необязательно: определение MIME-типа содержимого файлов |
