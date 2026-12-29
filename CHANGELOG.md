@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 6.2.0 — 2026-12-29
 
-- **Changed:** requires `rasuvaeff/mcp-openapi` `^0.2`. An allow-listed operation whose
+- **Changed:** requires `rasuvaeff/mcp-openapi` `^0.2` (#97). An allow-listed operation whose
   required request body has no `application/json` (a form, multipart, a stream) is refused
   with `InvalidSpecException` when the server is built: before, the tool had no `body`
   argument and every call was sent without the body. Remove such an operation from
