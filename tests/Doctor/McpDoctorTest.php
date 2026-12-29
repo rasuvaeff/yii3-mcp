@@ -220,8 +220,8 @@ final class McpDoctorTest
 
         Assert::same($check->status, CheckStatus::Fail);
         Assert::string($check->details)
-            ->contains('Resolving Psr\\Http\\Message\\ResponseFactoryInterface for McpAction, McpListCommand/McpTester threw ')
-            ->contains('no Psr\\Http\\Message\\ResponseFactoryInterface');
+            ->contains('Resolving ' . \Psr\Http\Message\ResponseFactoryInterface::class . ' for McpAction, McpListCommand/McpTester threw ')
+            ->contains('no ' . \Psr\Http\Message\ResponseFactoryInterface::class);
     }
 
     public function aServiceRequiredTwiceForTheSameFeatureIsListedOnce(): void
@@ -251,7 +251,7 @@ final class McpDoctorTest
         Assert::same($check->status, CheckStatus::Pass);
         Assert::same(
             $check->details,
-            'Psr\\Http\\Message\\ServerRequestFactoryInterface is available for OpenAPI in-process execution',
+            \Psr\Http\Message\ServerRequestFactoryInterface::class . ' is available for OpenAPI in-process execution',
         );
     }
 

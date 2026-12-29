@@ -105,7 +105,7 @@ final class McpServerComponentResolverTest
         }
 
         Assert::instanceOf($error, \LogicException::class);
-        Assert::string($error->getMessage())->contains('must implement Rasuvaeff\\Mcp\\Interceptor\\ToolResultDecoratorInterface');
+        Assert::string($error->getMessage())->contains('must implement ' . \Rasuvaeff\Mcp\Interceptor\ToolResultDecoratorInterface::class);
     }
 
     public function aLeftoverPromptsPathFailsTheBuild(): void

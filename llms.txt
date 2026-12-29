@@ -380,9 +380,17 @@ $server = $factory->create([], [$configurator]);  // ServerConfiguratorInterface
   Delegated mode configures both ExecutionIdentityProviderInterface and
   DelegatedHeaderProviderInterface; identity is immutable, headers resolve per
   call, provider failure is fail-closed, raw MCP secrets are never passed.
+- A response stream (JSON lines, `json-seq`, server-sent events, by its
+  Content-Type) is returned as text, never decoded, and read to the end;
+  `max_response_bytes` caps its size, not its duration.
 - Unknown operationId => `UnknownOperationException` at build time.
 - Non-GET operation with `safeMethodsOnly` => `UnsafeOperationException`
-  at build time.
+  at build time; `QUERY` counts as non-GET.
+- OpenAPI 3.0, 3.1 and 3.2 documents. From 3.2 the `query` field of a path and
+  `additionalOperations` are operations; an `in: querystring` parameter =>
+  `InvalidSpecException` when selected.
+- A required request body without `application/json` (a form, multipart, a
+  stream) => `InvalidSpecException` at build time; an optional one is left out.
 - A path and a query parameter sharing one name, or a parameter named
   `body` alongside a request body => `InvalidSpecException` at build time
   (tool arguments are keyed by name only).
