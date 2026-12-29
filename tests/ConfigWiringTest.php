@@ -813,7 +813,7 @@ final class ConfigWiringTest
 
         $params['rasuvaeff/yii3-mcp']['modern_era'] = true;
 
-        Assert::string($this->buildFailure($params))->contains('"tool_call_budget.calls" with "modern_era" enabled needs a Psr\\SimpleCache\\CacheInterface');
+        Assert::string($this->buildFailure($params))->contains('"tool_call_budget.calls" with "modern_era" enabled needs a ' . \Psr\SimpleCache\CacheInterface::class);
     }
 
     /**
