@@ -9,9 +9,11 @@ on:
 permissions:
   contents: read
 
+# Only a pull request cancels its own stale runs. Every push to master gets a
+# group of its own: that run carries the full mutation pass.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -68,6 +70,8 @@ jobs:
             echo "mutation=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # Never gated on 'changes': a skipped matrix job reports one check with an
+  # unexpanded name, and the required "PHP 8.x" checks would stay pending.
   build:
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
@@ -82,55 +86,14 @@ jobs:
           - '8.6'
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - name: Set up
+        uses: rasuvaeff/ci/setup@v1
         with:
-          persist-credentials: false
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
-        with:
-          php-version: ${{ matrix.php }}
-          coverage: none
+          php: ${{ matrix.php }}
           extensions: json, mbstring, fileinfo
-          tools: composer:v2
-
-      - name: Cache Composer dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.composer/cache
-          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.json') }}
-          restore-keys: composer-${{ runner.os }}-
-
-      # roave/backward-compatibility-check and maglnet/composer-require-checker
-      # pin "php": "~8.4.0 || ~8.5.0", so on 8.6 they are dropped instead of
-      # installing everything with --ignore-platform-req (which would also hide
-      # a real runtime dependency that refuses 8.6). Neither is needed here:
-      # the BC check has its own job, require-checker runs on 8.3-8.5. Remove
-      # this step once both allow 8.6. See docs/php-8.6-rollout-status.md.
-      - name: Drop dev tools without PHP 8.6 support
-        if: ${{ matrix.php == '8.6' }}
-        run: >-
-          composer remove --dev --no-update --no-interaction
-          roave/backward-compatibility-check maglnet/composer-require-checker
-
-      - name: Install dependencies
-        run: composer install --no-interaction --no-progress --prefer-dist
 
       - name: Build
-        if: ${{ matrix.php != '8.6' }}
-        run: composer build
-
-      # `composer build` minus cs (php-cs-fixer refuses 8.6 syntax) and minus
-      # require-checker (dropped above). Style and require-checker are covered
-      # by the 8.3-8.5 jobs. Switch to `composer build` once both support 8.6.
-      - name: Build (PHP 8.6)
-        if: ${{ matrix.php == '8.6' }}
-        run: |
-          composer validate --strict
-          composer normalize --dry-run
-          composer psalm
-          composer test
+        uses: rasuvaeff/ci/build@v1
 
   prefer-lowest:
     name: Prefer lowest
@@ -139,31 +102,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - name: Set up
+        uses: rasuvaeff/ci/setup@v1
         with:
-          persist-credentials: false
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
-        with:
-          php-version: '8.3'
-          coverage: none
+          php: '8.3'
           extensions: json, mbstring, fileinfo
-          tools: composer:v2
-
-      - name: Cache Composer dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.composer/cache
-          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.json') }}
-          restore-keys: composer-${{ runner.os }}-
-
-      - name: Install dependencies
-        run: composer update --prefer-lowest --prefer-stable --no-interaction --no-progress
+          dependencies: lowest
 
       - name: Build
-        run: composer build
+        uses: rasuvaeff/ci/build@v1
 
   coverage:
     name: Coverage & Mutation
