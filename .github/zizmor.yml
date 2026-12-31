@@ -1,0 +1,8 @@
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Our own actions follow the protected v1 branch; the third-party
+        # actions they call are pinned to a SHA there.
+        "rasuvaeff/ci/*": ref-pin
+        "*": hash-pin
